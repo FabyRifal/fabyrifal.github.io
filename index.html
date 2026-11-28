@@ -14,6 +14,42 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link rel="stylesheet" href="https://unpkg.com/aos@next/dist/aos.css">
     <link rel="stylesheet" href="style.css">
+    <style>
+      .digital-clock {
+        position: absolute;
+        z-index: 4;
+        left: -18px;
+        bottom: 68px;
+        min-width: 154px;
+        padding: 12px 16px 11px;
+        border: 1px solid rgba(198, 255, 77, .28);
+        border-radius: 8px;
+        background: rgba(11, 13, 18, .86);
+        box-shadow: 0 12px 34px rgba(0, 0, 0, .28), 0 0 24px rgba(198, 255, 77, .06);
+        backdrop-filter: blur(12px);
+      }
+      .digital-clock-label {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        margin-bottom: 3px;
+        color: #9a9eaa;
+        font: 600 .58rem/1.3 'Space Grotesk', sans-serif;
+        letter-spacing: .13em;
+      }
+      .digital-clock-label i { color: #c6ff4d; }
+      #local-clock {
+        color: #f3f4f8;
+        font: 600 1.65rem/1.15 'Space Grotesk', sans-serif;
+        font-variant-numeric: tabular-nums;
+        letter-spacing: .02em;
+      }
+      #local-date { color: #9a9eaa; font-size: .68rem; }
+      @media (max-width: 767.98px) {
+        .digital-clock { left: -5px; bottom: 58px; min-width: 139px; padding: 10px 12px; }
+        #local-clock { font-size: 1.45rem; }
+      }
+    </style>
   </head>
   <body id="home">
     <nav class="navbar navbar-expand-lg navbar-dark fixed-top site-nav">
@@ -53,6 +89,11 @@
                 <span class="portrait-orbit orbit-one"></span>
                 <span class="portrait-orbit orbit-two"></span>
                 <img src="img/rifalsokkeras.jpg" alt="Faby Rifal" class="hero-portrait">
+                <div class="digital-clock" role="timer" aria-label="Jam lokal">
+                  <div class="digital-clock-label"><i class="bi bi-clock"></i> WAKTU SEKARANG</div>
+                  <time id="local-clock" aria-live="off">--:--:--</time>
+                  <div id="local-date"></div>
+                </div>
                 <div class="portrait-tag"><span class="tag-star">✳</span><span>JUST<br>BEING<br>MYSELF</span></div>
                 <div class="portrait-caption"><span class="caption-line"></span> Faby Rifal <span class="caption-muted">/ ID</span></div>
               </div>
@@ -168,6 +209,23 @@
     <script src="https://unpkg.com/aos@next/dist/aos.js"></script>
     <script>
       AOS.init({ once: true, duration: 700, offset: 60 });
+
+      const clock = document.getElementById('local-clock');
+      const date = document.getElementById('local-date');
+      const timeFormatter = new Intl.DateTimeFormat('id-ID', {
+        hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false
+      });
+      const dateFormatter = new Intl.DateTimeFormat('id-ID', {
+        weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+      });
+
+      function updateClock() {
+        const now = new Date();
+        clock.textContent = timeFormatter.format(now);
+        date.textContent = dateFormatter.format(now);
+      }
+      updateClock();
+      window.setInterval(updateClock, 1000);
 
       const scriptURL = 'https://script.google.com/macros/s/AKfycbwVJRUshziCwQeOaEQemTybga5abAo3WIF6tRY1EAWcQLSGCzHNo84o_aYQFPZUY8owiQ/exec';
       const form = document.forms['submit-to-google-sheet'];
